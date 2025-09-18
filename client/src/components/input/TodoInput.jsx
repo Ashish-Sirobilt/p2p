@@ -1,0 +1,53 @@
+import React from "react";
+import { FaPlus } from "react-icons/fa6";
+
+// Context
+import { usePeer } from "../../providers/Peer";
+
+const TodoInput = ({ state }) => {
+  // Prop Destructuring
+  const { setTodos, task, setTask } = state;
+  const { dataChannel, dataChannelSend } = usePeer();
+
+  const addTodoHandler = (e) => {
+    e?.preventDefault();
+
+    // Validate if input has value
+    if (!task) return;
+
+    const newTodo = {
+      id: Date.now() + Math.random(),
+      name: task,
+      completed: false,
+    };
+
+    setTodos((prevState) => [...prevState, newTodo]);
+
+    // Broadcast over data channel if ready
+    dataChannelSend("ADD_TODO", newTodo)
+    
+    setTask("");
+  };
+
+  return (
+    <form className="my-3 flex justify-between space-x-8 mb-10">
+      <input
+        type="text"
+        placeholder="Enter your note"
+        className="flex-9 border-b border-gray-300 px-2 py-4 text-xl text-gray-500 focus:outline-none"
+        value={task}
+        onChange={(e) => setTask(e?.target?.value)}
+      />
+      <button
+        className="flex-1 bg-gray-300 rounded-2xl flex items-center justify-center hover:cursor-pointer hover:bg-gray-400"
+        disabled={!task}
+        style={{ opacity: !task ? 0.4 : 1, cursor: !task ? "not-allowed" : "pointer" }}
+        onClick={addTodoHandler}
+      >
+        <FaPlus className="text-2xl" />
+      </button>
+    </form>
+  );
+};
+
+export default TodoInput;
