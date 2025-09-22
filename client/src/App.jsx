@@ -14,8 +14,6 @@ import { PeerProvider } from "./providers/Peer";
 import { UserProvider } from "./providers/User";
 
 function App() {
-  // Component State
-  const [todos, setTodos] = useState([]);
 
   return (
     <div className="flex justify-center h-[100vh]">
@@ -27,11 +25,11 @@ function App() {
                 <Route path="/" element={<RoomSection />} />
                 <Route
                   path="/todos/:roomId"
-                  element={<Home state={{ todos, setTodos }} />}
+                  element={<Home />}
                 />
                 <Route
                   path="/todos/:roomId/:id"
-                  element={<Details state={{ todos }} />}
+                  element={<Details />}
                 />
               </Routes>
             </PeerProvider>

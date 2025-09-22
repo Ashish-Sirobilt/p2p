@@ -7,7 +7,7 @@ import { usePeer } from "../../providers/Peer";
 const TodoInput = ({ state }) => {
   // Prop Destructuring
   const { setTodos, task, setTask } = state;
-  const { dataChannel, dataChannelSend } = usePeer();
+  const { dataChannel, dataChannelSend, broadcast } = usePeer();
 
   const addTodoHandler = (e) => {
     e?.preventDefault();
@@ -24,7 +24,7 @@ const TodoInput = ({ state }) => {
     setTodos((prevState) => [...prevState, newTodo]);
 
     // Broadcast over data channel if ready
-    dataChannelSend("ADD_TODO", newTodo)
+    broadcast({ type: "ADD_TODO", newTodo });
     
     setTask("");
   };

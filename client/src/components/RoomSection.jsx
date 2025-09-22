@@ -7,13 +7,13 @@ import { useUser } from "../providers/User";
 
 const RoomSection = () => {
   const { socket } = useSocket();
-  const { setMyEmail } = useUser();
+  const { myEmail, setMyEmail } = useUser();
 
   // Constants
   const navigate = useNavigate();
 
   // State Variables
-  const [email, setEmail] = useState("");
+  // const [email, setEmail] = useState("");
   const [roomId, setRoomId] = useState("");
 
   // Mounting & Updating
@@ -28,8 +28,6 @@ const RoomSection = () => {
   const handleRoomJoined = ({ roomId }) => {
     console.log(`User has joined the room -> ${roomId}`);
     
-    // ✅ store my email in context
-    setMyEmail(email);
     navigate(`/todos/${roomId}`);
   };
 
@@ -37,18 +35,18 @@ const RoomSection = () => {
     e?.preventDefault();
 
     // Validations
-    if (!email || !roomId) return;
+    if (!myEmail || !roomId) return;
 
     // Joining a room
-    socket.emit("join-room", { emailId: email, roomId });
+    socket.emit("join-room", { emailId: myEmail, roomId });
   };
 
   return (
     <form className="flex h-[16vh] w-[80%] space-x-5 mb-20 border border-gray-300 rounded-xl px-6 py-10 mt-30">
       <input
         type="email"
-        value={email}
-        onChange={(e) => setEmail(e?.target?.value)}
+        value={myEmail}
+        onChange={(e) => setMyEmail(e?.target?.value)}
         className="flex-4 border-b border-gray-300 px-1 py-2 text-gray-500 focus:outline-none"
         placeholder="Enter your email"
       />
