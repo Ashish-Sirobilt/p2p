@@ -1,15 +1,25 @@
 import React from "react";
 import { FaPlus } from "react-icons/fa6";
+import { useLiveQuery } from "dexie-react-hooks";
 
 // Context
 import { usePeer } from "../../providers/Peer";
+import { useUser } from "../../providers/User";
+
+// Database
+import { db } from "../../database";
 
 const TodoInput = ({ state }) => {
   // Prop Destructuring
   const { setTodos, task, setTask } = state;
   const { dataChannel, dataChannelSend, broadcast } = usePeer();
+  const { roomId } = useUser();
 
-  const addTodoHandler = (e) => {
+  // Database Variables
+  const { notes } = db;
+  const allItems = useLiveQuery(() => notes.toArray(), []);
+
+  const addTodoHandler = async (e) => {
     e?.preventDefault();
 
     // Validate if input has value
@@ -22,10 +32,11 @@ const TodoInput = ({ state }) => {
     };
 
     setTodos((prevState) => [...prevState, newTodo]);
+    await notes.add({ name: task, completed: false, roomId });
 
     // Broadcast over data channel if ready
     broadcast({ type: "ADD_TODO", newTodo });
-    
+
     setTask("");
   };
 
@@ -41,7 +52,10 @@ const TodoInput = ({ state }) => {
       <button
         className="flex-1 bg-gray-300 rounded-2xl flex items-center justify-center hover:cursor-pointer hover:bg-gray-400"
         disabled={!task}
-        style={{ opacity: !task ? 0.4 : 1, cursor: !task ? "not-allowed" : "pointer" }}
+        style={{
+          opacity: !task ? 0.4 : 1,
+          cursor: !task ? "not-allowed" : "pointer",
+        }}
         onClick={addTodoHandler}
       >
         <FaPlus className="text-2xl" />

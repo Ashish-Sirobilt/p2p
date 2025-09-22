@@ -1,40 +1,41 @@
 import React from "react";
 import { IoTrashOutline } from "react-icons/io5";
 import { SlPencil } from "react-icons/sl";
+import { useLiveQuery } from "dexie-react-hooks";
 
 // Context
 import { usePeer } from "../providers/Peer";
+
+// Database
+import { db } from "../database";
 
 const TodoItem = ({ state }) => {
   // Prop Destructuring
   const { todo, todos, setTodos, setTask } = state;
 
   // Context Variables
-  const { dataChannelSend } = usePeer()
+  const { dataChannelSend } = usePeer();
 
-  const completeTaskHandler = () => {
-    const updatedState = [];
-    todos?.forEach((item) => {
-      if (item?.id === todo?.id) {
-        updatedState.push({ ...item, completed: !item?.completed });
-      } else {
-        updatedState.push(item);
-      }
-    });
-    setTodos(updatedState);
+  // Database Variables
+  const { notes } = db;
+  const allNotes = useLiveQuery(() => notes.toArray(), []);
+
+  const completeTaskHandler = async() => {
+    await notes.update(todo?.id, {completed: !todo?.completed})
+    setTodos(allNotes);
   };
 
-  const editTaskHandler = () => {
+  const editTaskHandler = async() => {
     setTask(todo?.name);
+    await notes.delete(todo?.id);
     setTodos(todos?.filter((item) => item?.id !== todo?.id));
   };
 
-  const deleteTaskHandler = () => {
+  const deleteTaskHandler = async () => {
     if (confirm(`Proceed deleting ${todo?.name} ?`)) {
-      // const foundTodo = todos?.find((item) => item?.id === todo?.id)
-      const fetchedTodo = todos?.filter((item) => item?.id !== todo?.id)
-      setTodos(fetchedTodo);
-      dataChannelSend("DELETE_TODO", fetchedTodo)
+      await notes.delete(todo?.id);
+      setTodos(allNotes);
+      dataChannelSend("DELETE_TODO", allNotes);
     }
   };
 
@@ -47,7 +48,11 @@ const TodoItem = ({ state }) => {
           className="w-[18px] accent-gray-800"
           onChange={completeTaskHandler}
         />
-        <span style={{textDecoration: todo?.completed ? 'line-through' : 'none'}}>{todo?.name}</span>
+        <span
+          style={{ textDecoration: todo?.completed ? "line-through" : "none" }}
+        >
+          {todo?.name}
+        </span>
       </div>
       <div className="flex items-center justify-between">
         <button

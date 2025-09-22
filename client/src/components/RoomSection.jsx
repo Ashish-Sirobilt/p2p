@@ -1,20 +1,23 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { useLiveQuery } from "dexie-react-hooks";
 
 // Context
 import { useSocket } from "../providers/Socket";
 import { useUser } from "../providers/User";
 
+// Database
+import { db } from "../database";
+
 const RoomSection = () => {
   const { socket } = useSocket();
-  const { myEmail, setMyEmail } = useUser();
+  const { myEmail, setMyEmail, roomId, setRoomId } = useUser();
 
   // Constants
   const navigate = useNavigate();
 
-  // State Variables
-  // const [email, setEmail] = useState("");
-  const [roomId, setRoomId] = useState("");
+  // DataBase Variables
+  const { rooms } = db;
 
   // Mounting & Updating
   useEffect(() => {
@@ -27,16 +30,17 @@ const RoomSection = () => {
 
   const handleRoomJoined = ({ roomId }) => {
     console.log(`User has joined the room -> ${roomId}`);
-    
+
     navigate(`/todos/${roomId}`);
   };
 
-  const joinRoomHandler = (e) => {
+  const joinRoomHandler = async (e) => {
     e?.preventDefault();
 
     // Validations
     if (!myEmail || !roomId) return;
 
+    await rooms.add({ name: roomId });
     // Joining a room
     socket.emit("join-room", { emailId: myEmail, roomId });
   };
